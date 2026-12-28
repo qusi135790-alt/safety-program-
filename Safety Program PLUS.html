@@ -132,9 +132,9 @@ body.locked nav button:not([data-p=updates]){pointer-events:none;opacity:.35;fil
 </div>
 </section>
 <section id="updates">
-<h1>🔄 <span data-i="n_upd"></span></h1><p class="sub"><span data-i="ver"></span> 2.1.0</p>
+<h1>🔄 <span data-i="n_upd"></span></h1><p class="sub"><span data-i="ver"></span> 2.3.0</p>
 <div class="card"><h3>📝 <span data-i="notes_h"></span></h3><ul class="rn"><li data-i="rn1"></li><li data-i="rn0"></li></ul></div>
-<div class="card" style="margin-top:14px"><div class="row"><span><span data-i="ver"></span> 2.1.0</span><button class="btn" id="chk" data-i="chk"></button></div>
+<div class="card" style="margin-top:14px"><div class="row"><span><span data-i="ver"></span> 2.3.0</span><button class="btn" id="chk" data-i="chk"></button></div>
 <div class="ures" id="ures"></div><div class="bar" id="dlw" hidden><i id="dlf" style="transition:width .2s"></i></div><small id="dlp"></small>
 </div>
 </section>
@@ -226,7 +226,7 @@ else if(S.an=='5'){N.forEach(function(n){n.y+=n.v;if(n.y>H+30){n.y=-30;n.v=Math.
 else{bx.strokeStyle=rgba(a,.18);var o=(tt*.6)%60;for(var x2=-H;x2<W;x2+=60){bx.beginPath();bx.moveTo(x2+o,0);bx.lineTo(x2+o+H,H);bx.stroke()}}
 braf=requestAnimationFrame(loop)})()}
 /* profile, first run, updates */
-var PR={name:'',av:'logo',st:'1'},CUR='2.1.0',server='2.1.0',dem=false,tmp='logo',pt='logo';
+var PR={name:'',av:'logo',st:'1'},CUR='2.3.0',server='2.3.0',dem=false,tmp='logo',pt='logo';
 try{var p0=JSON.parse(localStorage.getItem('spp_pr'));if(p0)PR=p0}catch(e){}
 function psave(){try{localStorage.setItem('spp_pr',JSON.stringify(PR))}catch(e){}}
 function setAv(el,v){el.style.backgroundImage='none';el.textContent='';if(v=='e:🛡️')v='logo';if(v=='logo')el.style.backgroundImage='url('+LOGO+')';else if(v&&v.indexOf('e:')==0)el.textContent=v.slice(2);else if(v)el.style.backgroundImage='url('+v+')'}
@@ -575,5 +575,6 @@ boot();
 </script>
 
 
+<div style="position:fixed;bottom:12px;left:12px;z-index:2147483647;background:#0a7d32;color:#fff;padding:10px 16px;border-radius:8px;font:bold 15px sans-serif">✅ وصل التحديث 2.3.0</div>
 </body>
 </html>
