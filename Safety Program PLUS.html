@@ -84,6 +84,7 @@ nav button.on{box-shadow:0 6px 22px var(--accent-soft)}
 #act{z-index:40}#act .box{animation:fi .5s ease}.shk{animation:shk .4s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #tm-o{max-height:42vh;overflow-y:auto;padding-inline-end:6px}body:not(.isplus) .plus,body:not(.isplus) .brand span{display:none}
 #upd .bar{height:10px;border-radius:8px;background:var(--line);overflow:hidden;margin:16px 0 8px}#upd .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}#upd .box{text-align:center;min-width:300px}
+body.locked nav button:not([data-p=updates]){pointer-events:none;opacity:.35;filter:grayscale(1)}body.locked main section:not(#updates){pointer-events:none}
 </style>
 </head>
 <body>
@@ -135,7 +136,7 @@ nav button.on{box-shadow:0 6px 22px var(--accent-soft)}
 <div class="card"><h3>📝 <span data-i="notes_h"></span></h3><ul class="rn"><li data-i="rn1"></li><li data-i="rn0"></li></ul></div>
 <div class="card" style="margin-top:14px"><div class="row"><span><span data-i="ver"></span> 2.1.0</span><button class="btn" id="chk" data-i="chk"></button></div>
 <div class="ures" id="ures"></div><div class="bar" id="dlw" hidden><i id="dlf" style="transition:width .2s"></i></div><small id="dlp"></small>
-<div style="margin-top:10px"><button class="btn alt" id="dem" data-i="demo"></button></div></div>
+</div>
 </section>
 <section id="settings">
 <h1>⚙️ <span data-i="n_set"></span></h1><p class="sub" data-i="set_s"></p>
@@ -179,7 +180,7 @@ function save(m){try{localStorage.setItem('spp',JSON.stringify(S))}catch(e){}if(
 function lang(){var d=T[S.lang];root.lang=S.lang;root.dir=S.lang=='ar'?'rtl':'ltr';
 document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=d[e.dataset.i]});
 $('l-ar').classList.toggle('on',S.lang=='ar');$('l-en').classList.toggle('on',S.lang=='en');drawFx();drawAn();ui()}
-function show(p){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===p)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)})}
+function show(p){if(document.body.classList.contains('locked')&&p!=='updates')p='updates';document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===p)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)})}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.p)}});
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go)}});
 $('l-ar').onclick=function(){S.lang='ar';lang();save(1)};$('l-en').onclick=function(){S.lang='en';lang();save(1)};
@@ -240,9 +241,19 @@ function finishSetup(){PR.name=$('su-n').value.trim()||T[S.lang].guest;PR.av=tmp
 $('su-go').onclick=finishSetup;$('su-skip').onclick=finishSetup;$('su-n').onkeydown=function(e){if(e.key==='Enter')finishSetup()};
 $('rsb').onclick=function(){try{localStorage.removeItem('spp_first');localStorage.removeItem('spp_pr')}catch(e){}PR={name:'',av:'logo',st:'1'};ui();fillProf();startFirst()};
 function cmp(a,b){var x=a.split('.'),y=b.split('.');for(var i=0;i<3;i++){var n=(+x[i]||0)-(+y[i]||0);if(n)return n}return 0}
-function download(){var w=$('dlw'),f=$('dlf'),r=$('ures'),d=T[S.lang],p=0;w.hidden=false;r.textContent=d.dl_ing;var iv=setInterval(function(){p+=Math.random()*9+3;if(p>=100){p=100;clearInterval(iv);r.textContent='✅ '+d.dl_done}f.style.width=p+'%';$('dlp').textContent=Math.floor(p)+'%'},200)}
-$('chk').onclick=function(){var r=$('ures'),d=T[S.lang];$('dlw').hidden=true;$('dlp').textContent='';r.textContent=d.chk_ing;setTimeout(function(){if(cmp(server,CUR)>0){r.innerHTML='🆕 '+d.new_upd+' <b>'+server+'</b><br><small>'+d.rn_new+'</small><br>';var b=document.createElement('button');b.className='btn';b.textContent=d.dl;b.onclick=download;r.appendChild(b)}else r.textContent='✅ '+d.no_upd},900)};
-$('dem').onclick=function(){dem=!dem;server=dem?'2.2.0':'2.1.0';this.classList.toggle('on',dem)};
+var VERSION_URL='https://raw.githubusercontent.com/qusi135790-alt/safety-program-/main/version.json',UPD=null;
+function lockApp(on){document.body.classList.toggle('locked',on)}
+function checkUpdate(manual){var r=$('ures'),d=T[S.lang];if(manual){$('dlw').hidden=true;$('dlp').textContent='';r.textContent=d.chk_ing}
+fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){
+if(j&&j.version&&cmp(j.version,CUR)>0){UPD=j;lockApp(true);r.innerHTML='';var t=document.createElement('div');t.innerHTML='🆕 '+d.new_upd+' <b></b><br><small></small><br>';t.querySelector('b').textContent=j.version;t.querySelector('small').textContent=j.notes||'';r.appendChild(t);var b=document.createElement('button');b.className='btn';b.textContent=d.dl;b.onclick=doUpdate;r.appendChild(b);show('updates')}
+else{lockApp(false);if(manual)r.textContent='✅ '+d.no_upd}
+}).catch(function(){if(manual)r.textContent=(S.lang=='ar'?'⚠️ تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.':'⚠️ Could not connect. Check your internet and try again.')})}
+function doUpdate(){if(!UPD)return;var r=$('ures');
+r.textContent='✅ '+(S.lang=='ar'?'سيُغلق البرنامج الآن. شغّله من جديد وسيُحدَّث تلقائيًا.':'The program will close now. Open it again and it will update itself.');
+$('dlw').hidden=true;setTimeout(function(){window.close()},1800)}
+$('chk').onclick=function(){checkUpdate(true)};
+setTimeout(function(){checkUpdate(false)},1500);
+
 
 /* video tools */
 Object.assign(T.ar,{pickv:'اختيار مقطع',close:'إغلاق',go1:'حفظ نسخة مطابقة',go2:'بدء التحسين',go3:'بدء التمويه',go4:'حفظ نسخة بالألوان الأصلية',sv:'💾 حفظ الملف',proc:'جارٍ المعالجة… أبقِ هذه الصفحة مفتوحة.',ok:'✅ تم الحفظ',nodl:'الحفظ غير متاح هنا. افتح الرابط من متصفح.',badext:'صيغة هذا الملف غير مدعومة للحفظ (المدعوم: mp4 و webm و mov).',fail:'تعذّر إتمام العملية.',norec:'متصفحك لا يدعم هذه الأداة. جرّب Chrome.',ready:'المقطع جاهز.'});
